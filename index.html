@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ffffff">
+  <title>Caravan Global</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root { --primary: #0f172a; --accent: #d4af37; --bg: #ffffff; --text: #1e293b; --muted: #64748b; --border: #f1f5f9; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+
+    /* SPLASH EKRAN (Kerwenli surat) */
+    #splash-screen {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: url('/splash.jpg') no-repeat center center;
+      background-size: cover;
+      z-index: 9999; transition: opacity 0.5s ease-out;
+    }
+
+    /* Header */
+    header { background: var(--bg); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border); }
+    .logo { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .logo span { color: var(--accent); }
+    .lang-switch { display: flex; gap: 5px; background: var(--border); padding: 3px; border-radius: 8px; }
+    .lang-btn { padding: 4px 10px; border: none; background: transparent; font-weight: bold; font-size: 0.8rem; color: var(--muted); border-radius: 6px; cursor: pointer; }
+    .lang-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+    /* Banner */
+    .banner { padding: 15px; }
+    .banner-inner { background: linear-gradient(120deg, var(--primary), #1e3a8a); border-radius: 16px; padding: 20px; color: white; position: relative; overflow: hidden; }
+    .banner-inner::after { content: "🐪"; position: absolute; right: -10px; bottom: -10px; font-size: 6rem; opacity: 0.1; }
+    .banner h2 { font-size: 1.2rem; margin-bottom: 5px; }
+    .banner p { font-size: 0.85rem; opacity: 0.8; }
+
+    /* Kategoriýalar */
+    .section-header { padding: 0 15px 10px; font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .categories { display: flex; gap: 15px; padding: 10px 15px 20px; overflow-x: auto; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+    .cat-icon { width: 55px; height: 55px; background: var(--border); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .cat-name { font-size: 0.75rem; color: var(--text); font-weight: 600; }
+
+    /* Harytlar */
+    .products { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 15px 20px; }
+    .product { background: white; border-radius: 16px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+    .product .img { height: 140px; background: #f8fafc; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .product .info { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; }
+    .product h4 { font-size: 0.85rem; margin-bottom: 6px; line-height: 1.3; }
+    .price-box { margin-top: auto; display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+    .price-byn { font-weight: 800; color: var(--primary); font-size: 1rem; }
+    .price-tmt { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .buy-btn { background: var(--primary); color: white; border: none; padding: 8px; border-radius: 8px; font-weight: 600; font-size: 0.8rem; text-decoration: none; text-align: center; }
+
+    /* Aşaky Menýu */
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 12px; z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--muted); text-decoration: none; font-size: 0.65rem; gap: 4px; }
+    .nav-item.active { color: var(--primary); font-weight: 800; }
+    .nav-item i { font-style: normal; font-size: 1.3rem; margin-bottom: 2px; }
+
+    /* Giriş Penjiresi (Login Modal) */
+    #login-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 10000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-content { background: white; padding: 25px 20px; border-radius: 16px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .modal-content h3 { color: var(--primary); margin-bottom: 10px; font-size: 1.2rem; }
+    .modal-content p { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+    .modal-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 15px; font-size: 1rem; outline: none; transition: 0.2s; }
+    .modal-input:focus { border-color: var(--primary); }
+    .modal-btn { background: var(--primary); color: white; width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-bottom: 15px; }
+    .modal-close { background: transparent; color: var(--muted); border: none; font-size: 0.9rem; cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<!-- Açylyş Ekrany (Suratly) -->
+<div id="splash-screen"></div>
+
+<!-- Ýokarky Panel -->
+<header>
+  <div class="logo">Caravan <span>Global</span></div>
+  <div class="lang-switch">
+    <button class="lang-btn active" onclick="setLang('tk', this)">TK</button>
+    <button class="lang-btn" onclick="setLang('ru', this)">RU</button>
+  </div>
+</header>
+
+<!-- Banner -->
+<div class="banner">
+  <div class="banner-inner">
+    <h2 data-tk="Hytaýdan sargyt we Cargo" data-ru="Заказ из Китая и Карго">Hytaýdan sargyt we Cargo</h2>
+    <p data-tk="Ygtybarly we çalt eltip bermek" data-ru="Надежная и быстрая доставка">Ygtybarly we çalt eltip bermek</p>
+  </div>
+</div>
+
+<!-- Kategoriýalar -->
+<div class="section-header" data-tk="Kategoriýalar" data-ru="Категории">Kategoriýalar</div>
+<div class="categories">
+  <div class="cat-item">
+    <div class="cat-icon">📱</div>
+    <div class="cat-name" data-tk="Elektronika" data-ru="Электроника">Elektronika</div>
+  </div>
+  <div class="cat-item">
+    <div class="cat-icon">👕</div>
+    <div class="cat-name" data-tk="Eşikler" data-ru="Одежда">Eşikler</div>
+  </div>
+  <div class="cat-item">
+    <div class="cat-icon">🏠</div>
+    <div class="cat-name" data-tk="Öý üçin" data-ru="Для дома">Öý üçin</div>
+  </div>
+  <div class="cat-item">
+    <div class="cat-icon">🧸</div>
+    <div class="cat-name" data-tk="Çagalar" data-ru="Детям">Çagalar</div>
+  </div>
+</div>
+
+<!-- Harytlar -->
+<div class="section-header" data-tk="Täze harytlar" data-ru="Новые товары">Täze harytlar</div>
+<div class="products">
+  <div class="product">
+    <div class="img">👟</div>
+    <div class="info">
+      <h4 data-tk="Sport köwüşi" data-ru="Кроссовки">Sport köwüşi</h4>
+      <div class="price-box">
+        <div class="price-byn">150 BYN</div>
+        <div class="price-tmt">≈ 450 TMT</div>
+      </div>
+      <!-- Öz Telegram ýa-da WhatsApp salgyňyzy goýuň -->
+      <a href="https://t.me/" class="buy-btn" data-tk="Sargyt et" data-ru="Заказать">Sargyt et</a>
+    </div>
+  </div>
+  <div class="product">
+    <div class="img">🎧</div>
+    <div class="info">
+      <h4 data-tk="Simsiz nauşnik" data-ru="Наушники">Simsiz nauşnik</h4>
+      <div class="price-box">
+        <div class="price-byn">85 BYN</div>
+        <div class="price-tmt">≈ 250 TMT</div>
+      </div>
+      <a href="https://t.me/" class="buy-btn" data-tk="Sargyt et" data-ru="Заказать">Sargyt et</a>
+    </div>
+  </div>
+</div>
+
+<!-- Aşaky Menýu -->
+<div class="bottom-nav">
+  <a href="#" class="nav-item active"><i>🏠</i><span data-tk="Baş sahypa" data-ru="Главная">Baş sahypa</span></a>
+  <a href="#" class="nav-item"><i>🗂️</i><span data-tk="Kategoriýa" data-ru="Категории">Kategoriýa</span></a>
+  <a href="#" class="nav-item"><i>🛒</i><span data-tk="Sebet" data-ru="Корзина">Sebet</span></a>
+  <!-- Menejer salgysyny goýuň -->
+  <a href="https://t.me/" class="nav-item"><i>💬</i><span data-tk="Menejer" data-ru="Поддержка">Menejer</span></a>
+  <a href="#" class="nav-item" id="profile-nav-btn"><i>👤</i><span data-tk="Profil" data-ru="Профиль">Profil</span></a>
+</div>
+
+<!-- Giriş Penjiresi (Login Modal) -->
+<div id="login-modal">
+  <div class="modal-content">
+    <h3 data-tk="Hasabyňyza giriň" data-ru="Вход в аккаунт">Hasabyňyza giriň</h3>
+    <p data-tk="Sargyt etmek üçin telefon belgiňizi ýazyň" data-ru="Введите номер телефона для заказа">Sargyt etmek üçin telefon belgiňizi ýazyň</p>
+    <input type="tel" class="modal-input" placeholder="+993 XX XXXXXX" id="phone-input">
+    <button class="modal-btn" onclick="loginAction()" data-tk="Kod iber" data-ru="Отправить код">Kod iber</button>
+    <button class="modal-close" onclick="closeModal()" data-tk="Ýap" data-ru="Закрыть">Ýap</button>
+  </div>
+</div>
+
+<script>
+  // 1. Açylyş ekranyny 2.5 sekuntdan soň aýyrmak
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const splash = document.getElementById('splash-screen');
+      if(splash) {
+        splash.style.opacity = '0';
+        setTimeout(() => { splash.style.display = 'none'; }, 500);
+      }
+    }, 2500);
+  });
+
+  // 2. Dil üýtgetmek funksiýasy (TK / RU)
+  function setLang(lang, btnElement) {
+    document.querySelectorAll('[data-' + lang + ']').forEach(el => {
+      el.textContent = el.getAttribute('data-' + lang);
+    });
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    btnElement.classList.add('active');
+  }
+
+  // 3. Profil Penjiresini Açmak / Ýapmak
+  document.getElementById('profile-nav-btn').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('login-modal').style.display = 'flex';
+  });
+
+  function closeModal() {
+    document.getElementById('login-modal').style.display = 'none';
+  }
+
+  // 4. Häzirlikçe "Kod iber" düwmesine baslanda çykýan habar
+  function loginAction() {
+    const phone = document.getElementById('phone-input').value;
+    if(phone.length < 5) {
+      alert('Telefon belgiňizi doly ýazyň!');
+      return;
+    }
+    // Indiki ädimde bu ýere hakyky SMS kody funksiýasy birikdiriler.
+    alert('SMS iberiş ulgamy ýakyn wagtda işläp başlar! Siziň belgiňiz: ' + phone);
+    closeModal();
+  }
+
+  // 5. Service Worker (PWA üçin)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
+</script>
+</body>
+</html>
